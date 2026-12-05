@@ -10,11 +10,10 @@ Aynı deprem, farklı kurumlarda farklı büyüklük, zaman ve konumla yayınlan
 
 ```
 TÜRKİYE: 12 deprem
-TARİH       SAAT (TSİ)  BÜYÜKLÜK  YER                             KAYNAKLAR
+TARİH       SAAT (TSİ)  BÜYÜKLÜK  YER                                KAYNAKLAR
 -------------------------------------------------------------------------------------
-05.12.2026  08:04:35  3.3       Western Turkey                  EMSC 3.3
-04.12.2026  03:57:11  3.4-4.1   Western Turkey                  EMSC 3.4  USGS 4.1
-03.12.2026  15:01:42  5.4       Central Turkey                  EMSC 5.4  USGS 5.4
+04.12.2026  03:57:12    3.1-4.1   Serik (Antalya), Türkiye           AFAD 3.1  EMSC 3.4  USGS 4.1
+03.12.2026  16:17:51    3.0-3.1   İskilip (Çorum), Türkiye           AFAD 3.0  EMSC 3.1
 ...
 ```
 
@@ -22,7 +21,7 @@ Aynı depremi iki kaynak farklı büyüklükle bildirdiğinde (örneğin `3.4-4.
 
 ## Şu an neler çalışıyor
 
-- USGS ve EMSC'den son 7 günün depremlerini çekme (kaynak çökerse yeniden deneme)
+- AFAD, USGS ve EMSC'den son 7 günün depremlerini çekme (kaynak çökerse yeniden deneme)
 - İki kaynağı ortak formata çevirme
 - Aynı depremi tekilleştirme (60 saniye ve 30 km içindeki kayıtlar)
 - Saatleri Türkiye saatine çevirip Türkiye ve çevresi olarak ayrı tablolarda gösterme
@@ -42,7 +41,8 @@ python goster.py
 
 ## Yol haritası
 
-- [ ] AFAD ve Kandilli kaynaklarını eklemek
+- [x] AFAD kaynağını eklemek
+- [ ] Kandilli kaynağını eklemek
 - [ ] Koordinata göre Türkiye sınırı filtresi
 - [ ] Verileri veri tabanına kaydetmek
 - [ ] Her saat otomatik çalıştırmak
