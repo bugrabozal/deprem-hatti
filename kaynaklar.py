@@ -60,6 +60,32 @@ def emsc_cek(gun=7, min_mag=3):
     return sonuc
 
 
+def afad_cek(gun=7, min_mag=3):
+    simdi = datetime.now(timezone.utc)
+    veri = _getir("https://deprem.afad.gov.tr/apiv2/event/filter", {
+        "start": _baslangic(gun),
+        "end": simdi.strftime("%Y-%m-%dT%H:%M:%S"),
+        "minlat": 35, "maxlat": 43, "minlon": 25, "maxlon": 45,
+        "orderby": "timedesc",
+    })
+    if veri is None:
+        return []
+    sonuc = []
+    for o in veri:
+        buyukluk = float(o["magnitude"])
+        if buyukluk < min_mag:
+            continue
+        sonuc.append({
+            "kaynak": "AFAD",
+            "zaman": datetime.fromisoformat(o["date"]).replace(tzinfo=timezone.utc),
+            "enlem": float(o["latitude"]),
+            "boylam": float(o["longitude"]),
+            "derinlik": float(o["depth"]),
+            "buyukluk": buyukluk,
+            "yer": o["location"] + (f', {o["country"]}' if o["country"] else ""),
+        })
+    return sonuc
+
 if __name__ == "__main__":
     hepsi = usgs_cek() + emsc_cek()
     hepsi.sort(key=lambda d: d["zaman"], reverse=True)

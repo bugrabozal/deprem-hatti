@@ -1,5 +1,5 @@
 from datetime import timezone, timedelta
-from kaynaklar import usgs_cek, emsc_cek
+from kaynaklar import usgs_cek, emsc_cek, afad_cek
 from birlestir import tekillestir
 
 TSI = timezone(timedelta(hours=3))  # Türkiye saati (UTC+3)
@@ -24,17 +24,22 @@ def kaynak_metni(kaynaklar):
 
 def tablo_yaz(baslik, depremler):
     print(f"\n{baslik}: {len(depremler)} deprem")
-    print(f"{'TARİH':<12}{'SAAT (TSİ)':<12}{'BÜYÜKLÜK':<10}{'YER':<32}KAYNAKLAR")
-    print("-" * 85)
+    print(f"{'TARİH':<12}{'SAAT (TSİ)':<12}{'BÜYÜKLÜK':<10}{'YER':<46}KAYNAKLAR")
+    print("-" * 100)
     for d in depremler:
         yerel = d["zaman"].astimezone(TSI)
+        yer = d["yer"]
+        if yer.isupper():          # EMSC büyük harfle yazıyor
+            yer = yer.title()
+        if len(yer) > 44:          # çok uzunsa kısalt
+            yer = yer[:41] + "..."
         print(f"{yerel:%d.%m.%Y}  {yerel:%H:%M:%S}  "
               f"{buyukluk_metni(d['kaynaklar']):<10}"
-              f"{d['yer'].title():<32}{kaynak_metni(d['kaynaklar'])}")
+              f"{yer:<46}{kaynak_metni(d['kaynaklar'])}")
 
 
 if __name__ == "__main__":
-    ham = usgs_cek() + emsc_cek()
+    ham = usgs_cek() + emsc_cek() + afad_cek()
     hepsi = tekillestir(ham)
 
     turkiye = [d for d in hepsi if turkiye_mi(d)]

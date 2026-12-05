@@ -1,7 +1,7 @@
 from math import radians, sin, cos, asin, sqrt
 from kaynaklar import usgs_cek, emsc_cek
 
-ONCELIK = ["EMSC", "USGS"]  # ana kayıt için tercih sırası
+ONCELIK = ["AFAD", "EMSC", "USGS"]  # ana kayıt için tercih sırası
 
 
 def mesafe_km(enlem1, boylam1, enlem2, boylam2):
