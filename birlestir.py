@@ -37,6 +37,7 @@ def tekillestir(depremler, max_saniye=60, max_km=30):
             "derinlik": ana["derinlik"],
             "yer": ana["yer"],
             "kaynaklar": {k["kaynak"]: k["buyukluk"] for k in g},
+            "turler": {k["kaynak"]: k.get("buyukluk_turu", "") for k in g},
             "yerler": [k["yer"] for k in g],
         })
     sonuc.sort(key=lambda x: x["zaman"], reverse=True)

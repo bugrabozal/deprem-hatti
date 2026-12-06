@@ -24,6 +24,11 @@ def _baslangic(gun):
     return t.strftime("%Y-%m-%dT%H:%M:%S")
 
 
+def _tur(metin):
+    """Büyüklük türünü büyük harfe çevirir (ml -> ML)."""
+    return (metin or "").strip().upper()
+
+
 def usgs_cek(gun=7, min_mag=3):
     veri = _getir("https://earthquake.usgs.gov/fdsnws/event/1/query", {
         "format": "geojson", "starttime": _baslangic(gun),
@@ -36,9 +41,11 @@ def usgs_cek(gun=7, min_mag=3):
         boylam, enlem, derinlik = k["geometry"]["coordinates"]
         sonuc.append({
             "kaynak": "USGS",
+            "olay_id": k["id"],
             "zaman": datetime.fromtimestamp(o["time"] / 1000, tz=timezone.utc),
             "enlem": enlem, "boylam": boylam, "derinlik": derinlik,
-            "buyukluk": o["mag"], "yer": o["place"],
+            "buyukluk": o["mag"], "buyukluk_turu": _tur(o.get("magType")),
+            "yer": o["place"],
         })
     return sonuc
 
@@ -54,9 +61,11 @@ def emsc_cek(gun=7, min_mag=3):
         o = k["properties"]
         sonuc.append({
             "kaynak": "EMSC",
+            "olay_id": o.get("unid") or k.get("id") or "",
             "zaman": datetime.fromisoformat(o["time"]),
             "enlem": o["lat"], "boylam": o["lon"], "derinlik": o["depth"],
-            "buyukluk": o["mag"], "yer": o["flynn_region"],
+            "buyukluk": o["mag"], "buyukluk_turu": _tur(o.get("magtype")),
+            "yer": o["flynn_region"],
         })
     return sonuc
 
@@ -78,11 +87,12 @@ def afad_cek(gun=7, min_mag=3):
             continue
         sonuc.append({
             "kaynak": "AFAD",
+            "olay_id": str(o["eventID"]),
             "zaman": datetime.fromisoformat(o["date"]).replace(tzinfo=timezone.utc),
             "enlem": float(o["latitude"]),
             "boylam": float(o["longitude"]),
             "derinlik": float(o["depth"]),
-            "buyukluk": buyukluk,
+            "buyukluk": buyukluk, "buyukluk_turu": _tur(o.get("type")),
             "yer": o["location"] + (f', {o["country"]}' if o["country"] else ""),
         })
     return sonuc
@@ -127,8 +137,9 @@ def kandilli_cek(gun=7, min_mag=3):
             continue
         tarih, enlem, boylam, derinlik, md, ml, mw, yer, _durum = m.groups()
         # Tercih sırası: Mw, ML, MD
-        buyukluk = next((v for v in (_sayi(mw), _sayi(ml), _sayi(md))
-                         if v is not None), None)
+        adaylar = [("MW", _sayi(mw)), ("ML", _sayi(ml)), ("MD", _sayi(md))]
+        tur, buyukluk = next(((t, v) for t, v in adaylar if v is not None),
+                             (None, None))
         if buyukluk is None or buyukluk < min_mag:
             continue
         zaman = datetime.strptime(tarih, "%Y.%m.%d %H:%M:%S").replace(tzinfo=tsi)
@@ -139,16 +150,20 @@ def kandilli_cek(gun=7, min_mag=3):
             yer += ", Türkiye"  # parantezde il adı olanlar
         sonuc.append({
             "kaynak": "KANDILLI",
+            # Kandilli olay numarası vermiyor: zamandan türetilmiş numara
+            "olay_id": "kandilli-" + zaman.astimezone(timezone.utc).strftime("%Y%m%d%H%M%S"),
             "zaman": zaman,
             "enlem": float(enlem), "boylam": float(boylam),
             "derinlik": float(derinlik),
-            "buyukluk": buyukluk, "yer": yer,
+            "buyukluk": buyukluk, "buyukluk_turu": tur,
+            "yer": yer,
         })
     return sonuc
 
+
 if __name__ == "__main__":
-    hepsi = usgs_cek() + emsc_cek()
+    hepsi = usgs_cek() + emsc_cek() + afad_cek() + kandilli_cek()
     hepsi.sort(key=lambda d: d["zaman"], reverse=True)
     for d in hepsi:
         print(d["zaman"].strftime("%m-%d %H:%M:%S"), d["kaynak"],
-              d["buyukluk"], d["yer"])
+              d["buyukluk"], d["buyukluk_turu"], d["yer"])

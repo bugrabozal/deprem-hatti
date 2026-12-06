@@ -6,8 +6,9 @@ if __name__ == "__main__":
     for ad, fonksiyon in [("USGS", usgs_cek), ("EMSC", emsc_cek),
                           ("AFAD", afad_cek), ("KANDILLI", kandilli_cek)]:
         kayitlar = fonksiyon()
-        yeni = kaydet(kayitlar)
+        s = kaydet(kayitlar)
         toplam_cekilen += len(kayitlar)
-        print(f"{ad}: {len(kayitlar)} kayıt çekildi, {yeni} yeni eklendi")
+        print(f"{ad}: {len(kayitlar)} kayıt çekildi | yeni {s['yeni']}, "
+              f"revize {s['revize']}, tamamlanan {s['tamamlanan']}")
     if toplam_cekilen == 0:
         raise SystemExit("Hiçbir kaynaktan veri alınamadı")
