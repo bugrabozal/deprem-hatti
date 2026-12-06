@@ -36,6 +36,7 @@ Aşağıdakiler yalnızca bir haftalık örnekten çıkan gözlemlerdir, genelle
 - Serik (Antalya) depreminde fark 1.0'a çıkıyor: AFAD 3.1, EMSC 3.4, Kandilli 3.4, USGS 4.1.
 - USGS bölgedeki küçük depremlerin çoğunu kaydetmiyor.
 - Bazı depremleri yalnızca tek bir kaynak görmüş (örneğin Kozan'ı yalnızca AFAD, Mandıra-Sındırgı'yı yalnızca Kandilli).
+- Serik (Antalya) depreminde USGS 4.1 (mb), diğer kaynaklar 3.1-3.4 (ML ve Mw) bildirdi. Fark kısmen farklı büyüklük ölçeğinden kaynaklanıyor olabilir.
 
 ## Nasıl çalışıyor?
 
@@ -87,7 +88,7 @@ deprem-hatti/
 ## Bilinen sınırlamalar
 
 - "Türkiye / Türkiye çevresi" ayrımı yer adına bakıyor, koordinata değil. Deniz alanlarındaki depremlerde yanılabilir.
-- Büyüklük türü (ML, Mw, MD) henüz saklanmıyor. Kaynaklar arası farkın bir kısmı farklı ölçek kullanmaktan kaynaklanabilir.
+- Kandilli olay numarası vermediği için kendi numaramız zamandan türetiliyor. Kandilli zamanı revize ederse aynı deprem iki ayrı olay gibi görünebilir.
 - Kandilli sayfa yapısı değişirse ayrıştırma bozulabilir.
 - GitHub Actions zamanlaması birkaç dakika kayabilir.
 
@@ -98,7 +99,7 @@ deprem-hatti/
 - [x] Verileri kaydetmek
 - [x] Her saat otomatik çalıştırmak (GitHub Actions)
 - [ ] Koordinata göre Türkiye sınırı filtresi
-- [ ] Büyüklük türünü (ML, Mw) saklamak
+- [x] Büyüklük türünü (ML, Mw) saklamak
 - [ ] Kaynaklar arası fark analizi
 - [ ] Fark dashboard'u
 - [ ] Veri kalitesi testleri ve kaynak çökünce uyarı
