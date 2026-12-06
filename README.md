@@ -42,9 +42,9 @@ python goster.py
 ## Yol haritası
 
 - [x] AFAD kaynağını eklemek
-- [ ] Kandilli kaynağını eklemek
+- [x] Kandilli kaynağını eklemek
 - [ ] Koordinata göre Türkiye sınırı filtresi
-- [ ] Verileri veri tabanına kaydetmek
+- [x] Verileri veri tabanına kaydetmek
 - [ ] Her saat otomatik çalıştırmak
 - [ ] Kaynaklar arası fark dashboard'u
 

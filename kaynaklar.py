@@ -1,3 +1,4 @@
+import re
 import time
 import requests
 from datetime import datetime, timedelta, timezone
@@ -83,6 +84,65 @@ def afad_cek(gun=7, min_mag=3):
             "derinlik": float(o["depth"]),
             "buyukluk": buyukluk,
             "yer": o["location"] + (f', {o["country"]}' if o["country"] else ""),
+        })
+    return sonuc
+
+
+KANDILLI_SATIR = re.compile(
+    r"^(\d{4}\.\d{2}\.\d{2} \d{2}:\d{2}:\d{2})"
+    r"\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)"
+    r"\s+(.+?)\s{2,}(\S.*)$"
+)
+
+
+def _sayi(metin):
+    try:
+        return float(metin)
+    except ValueError:  # "-.-" gibi boş değerler
+        return None
+
+
+def kandilli_cek(gun=7, min_mag=3):
+    url = "http://www.koeri.boun.edu.tr/scripts/lst0.asp"
+    metin = None
+    for deneme in range(1, 4):
+        try:
+            cevap = requests.get(url, timeout=20)
+            cevap.raise_for_status()
+            cevap.encoding = "windows-1254"
+            metin = cevap.text
+            break
+        except requests.exceptions.RequestException as hata:
+            print(f"Kandilli deneme {deneme} başarısız: {hata}")
+            time.sleep(5 * deneme)
+    if metin is None:
+        return []
+
+    tsi = timezone(timedelta(hours=3))
+    sinir = datetime.now(timezone.utc) - timedelta(days=gun)
+    sonuc = []
+    for satir in metin.splitlines():
+        m = KANDILLI_SATIR.match(satir)
+        if not m:
+            continue
+        tarih, enlem, boylam, derinlik, md, ml, mw, yer, _durum = m.groups()
+        # Tercih sırası: Mw, ML, MD
+        buyukluk = next((v for v in (_sayi(mw), _sayi(ml), _sayi(md))
+                         if v is not None), None)
+        if buyukluk is None or buyukluk < min_mag:
+            continue
+        zaman = datetime.strptime(tarih, "%Y.%m.%d %H:%M:%S").replace(tzinfo=tsi)
+        if zaman < sinir:
+            continue
+        yer = yer.strip().title()
+        if yer.endswith(")") and "deniz" not in yer.lower():
+            yer += ", Türkiye"  # parantezde il adı olanlar
+        sonuc.append({
+            "kaynak": "KANDILLI",
+            "zaman": zaman,
+            "enlem": float(enlem), "boylam": float(boylam),
+            "derinlik": float(derinlik),
+            "buyukluk": buyukluk, "yer": yer,
         })
     return sonuc
 

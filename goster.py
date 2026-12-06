@@ -1,5 +1,5 @@
 from datetime import timezone, timedelta
-from kaynaklar import usgs_cek, emsc_cek, afad_cek
+from kaynaklar import usgs_cek, emsc_cek, afad_cek, kandilli_cek
 from birlestir import tekillestir
 
 TSI = timezone(timedelta(hours=3))  # Türkiye saati (UTC+3)
@@ -39,7 +39,7 @@ def tablo_yaz(baslik, depremler):
 
 
 if __name__ == "__main__":
-    ham = usgs_cek() + emsc_cek() + afad_cek()
+    ham = usgs_cek() + emsc_cek() + afad_cek() + kandilli_cek()
     hepsi = tekillestir(ham)
 
     turkiye = [d for d in hepsi if turkiye_mi(d)]
