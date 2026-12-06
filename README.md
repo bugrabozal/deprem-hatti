@@ -21,10 +21,12 @@ Aynı depremi iki kaynak farklı büyüklükle bildirdiğinde (örneğin `3.4-4.
 
 ## Şu an neler çalışıyor
 
-- AFAD, USGS ve EMSC'den son 7 günün depremlerini çekme (kaynak çökerse yeniden deneme)
+- AFAD, Kandilli, USGS ve EMSC'den son 7 günün depremlerini çekme
+- Kaynak geçici çökerse (örneğin 502 hatası) otomatik yeniden deneme
 - İki kaynağı ortak formata çevirme
 - Aynı depremi tekilleştirme (60 saniye ve 30 km içindeki kayıtlar)
 - Saatleri Türkiye saatine çevirip Türkiye ve çevresi olarak ayrı tablolarda gösterme
+- GitHub Actions ile her saat otomatik çalışma, veri data/ham_depremler.csv dosyasında birikiyor
 
 ## Çalıştırma
 
