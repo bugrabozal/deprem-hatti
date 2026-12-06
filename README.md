@@ -8,8 +8,8 @@ Aynı deprem, farklı kurumlarda farklı büyüklük, zaman ve konumla yayınlan
 
 - kaynakları otomatik toplar,
 - aynı depremi tek kayıtta birleştirir,
-- **hangi kaynağın ne dediğini** saklayıp farkı görünür kılar,
-- veriyi her saat biriktirir.
+- **hangi kaynağın ne dediğini** ve hangi büyüklük türünü (ML, Mw, mb...) kullandığını saklar,
+- veriyi her saat biriktirir, bir kaynak depremi sonradan revize ederse geçmişi korur.
 
 Birikim önemli: AFAD'ın herkese açık servisi yalnızca yakın geçmişi (yaklaşık son 10 gün), Kandilli ise yalnızca son 500 olayı veriyor. Düzenli toplanmazsa geçmiş kayboluyor.
 
@@ -30,27 +30,27 @@ Aynı depremi kaynaklar farklı büyüklükle bildirdiğinde (örneğin `3.1-4.1
 
 ## Gözlemler (kısa bir örneklemden)
 
-Aşağıdakiler yalnızca bir haftalık örnekten çıkan gözlemlerdir, genelleme değildir. Veri biriktikçe güncellenecek.
+Aşağıdakiler yalnızca bir haftalık, 23 tekil depremlik örnekten çıkan gözlemlerdir, genelleme değildir. Veri biriktikçe güncellenecek.
 
-- Çoğu depremde kaynaklar arası fark 0.1-0.2 civarında.
-- Serik (Antalya) depreminde fark 1.0'a çıkıyor: AFAD 3.1, EMSC 3.4, Kandilli 3.4, USGS 4.1.
+- AFAD, Kandilli ve EMSC ortak depremlerde ortalama 0.1-0.2 puan farkla uyumlu.
+- Serik (Antalya) depreminde USGS 4.1 (mb), diğer kaynaklar 3.1-3.4 (ML ve Mw) bildirdi. Fark kısmen farklı büyüklük ölçeğinden kaynaklanıyor olabilir.
 - USGS bölgedeki küçük depremlerin çoğunu kaydetmiyor.
 - Bazı depremleri yalnızca tek bir kaynak görmüş (örneğin Kozan'ı yalnızca AFAD, Mandıra-Sındırgı'yı yalnızca Kandilli).
-- Serik (Antalya) depreminde USGS 4.1 (mb), diğer kaynaklar 3.1-3.4 (ML ve Mw) bildirdi. Fark kısmen farklı büyüklük ölçeğinden kaynaklanıyor olabilir.
+- Kurumların tercih ettiği ölçek farklı: AFAD ağırlıklı ML, Kandilli ağırlıklı Mw, EMSC neredeyse hep ML kullanıyor.
 
 ## Nasıl çalışıyor?
 
-1. **Toplama:** Dört kaynaktan veri çekilir ve ortak bir şekle çevrilir (zaman UTC, enlem, boylam, derinlik, büyüklük, yer). Kaynak geçici çökerse (örneğin 502 hatası) 3 kez, artan bekleme süresiyle yeniden denenir.
-2. **Birleştirme:** Farklı kaynaklardan gelen ve **60 saniye ve 30 km içinde** olan kayıtlar aynı deprem sayılır. Ana kayıt için tercih sırası: AFAD, Kandilli, EMSC, USGS. Her kaynağın kendi büyüklüğü ayrıca saklanır.
-3. **Saklama:** GitHub Actions her saat çalışır ve yeni kayıtları `data/ham_depremler.csv` dosyasına ekler. Aynı kayıt (kaynak, zaman, konum) ikinci kez yazılmaz.
-4. **Gösterim:** Saatler Türkiye saatine çevrilir, depremler "Türkiye" ve "Türkiye çevresi" olarak iki tabloda gösterilir.
+1. **Toplama:** Dört kaynaktan veri çekilir ve ortak bir şekle çevrilir (zaman UTC, enlem, boylam, derinlik, büyüklük, büyüklük türü, olay numarası, yer). Kaynak geçici çökerse (örneğin 502 hatası) 3 kez, artan bekleme süresiyle yeniden denenir.
+2. **Saklama:** GitHub Actions her saat çalışır ve kayıtları `data/ham_depremler.csv` dosyasına ekler. Aynı kayıt ikinci kez yazılmaz. Bir kaynak aynı depremi sonradan değiştirirse (revizyon) eski satır korunur, yeni sürüm ayrı satır olarak eklenir. Push reddedilirse bot deponun güncel hâline geçip yeniden dener.
+3. **Birleştirme:** Farklı kaynaklardan gelen ve **60 saniye ve 30 km içinde** olan kayıtlar aynı deprem sayılır. Ana kayıt için tercih sırası: AFAD, Kandilli, EMSC, USGS. Her kaynağın kendi büyüklüğü ayrıca saklanır.
+4. **Gösterim ve analiz:** Saatler Türkiye saatine çevrilir. `analiz.py` kaynakların kapsamasını, büyüklük türü dağılımını ve kaynak çiftleri arası farkları hesaplar.
 
 ## Kaynaklar
 
 | Kaynak | Nasıl alınıyor | Not |
 |---|---|---|
 | AFAD | JSON API | Herkese açık servis yaklaşık son 10 günü tutuyor |
-| Kandilli | Web sayfasından (HTML) | Son 500 olay; Türkiye saatiyle; büyüklükte Mw, ML, MD sırası |
+| Kandilli | Web sayfasından (HTML) | Son 500 olay; Türkiye saatiyle; büyüklükte Mw, ML, MD sırası; olay numarası vermiyor |
 | USGS | FDSN API (GeoJSON) | Bölgedeki küçük depremleri az kaydediyor |
 | EMSC | FDSN API (JSON) | Sunucu zaman zaman 502 veriyor |
 
@@ -58,7 +58,8 @@ Aşağıdakiler yalnızca bir haftalık örnekten çıkan gözlemlerdir, genelle
 
 ```
 pip install -r requirements.txt
-python goster.py
+python goster.py     # son 7 günün tablosu
+python analiz.py     # biriken veriden kaynak karşılaştırması
 ```
 
 Bilgisayarda DuckDB'ye kaydetmek için (isteğe bağlı):
@@ -78,6 +79,7 @@ deprem-hatti/
 ├── kaynaklar.py                  dört kaynaktan veri çekme
 ├── birlestir.py                  tekilleştirme
 ├── goster.py                     tablo çıktısı
+├── analiz.py                     kaynak karşılaştırma analizi
 ├── depo.py                       CSV'ye kaydetme (bulut)
 ├── topla_bulut.py                GitHub Actions'ın çalıştırdığı dosya
 ├── veritabani.py                 DuckDB'ye kaydetme (yerel)
@@ -89,6 +91,7 @@ deprem-hatti/
 
 - "Türkiye / Türkiye çevresi" ayrımı yer adına bakıyor, koordinata değil. Deniz alanlarındaki depremlerde yanılabilir.
 - Kandilli olay numarası vermediği için kendi numaramız zamandan türetiliyor. Kandilli zamanı revize ederse aynı deprem iki ayrı olay gibi görünebilir.
+- Kaynaklar arası büyüklük farkının ne kadarının farklı ölçekten (ML, Mw, mb), ne kadarının ölçüm farkından geldiği henüz ayrıştırılmadı.
 - Kandilli sayfa yapısı değişirse ayrıştırma bozulabilir.
 - GitHub Actions zamanlaması birkaç dakika kayabilir.
 
@@ -98,9 +101,9 @@ deprem-hatti/
 - [x] Aynı depremi tekilleştirme
 - [x] Verileri kaydetmek
 - [x] Her saat otomatik çalıştırmak (GitHub Actions)
+- [x] Olay numarası ve büyüklük türünü saklamak, revizyon geçmişini korumak
 - [ ] Koordinata göre Türkiye sınırı filtresi
-- [x] Büyüklük türünü (ML, Mw) saklamak
-- [ ] Kaynaklar arası fark analizi
+- [ ] Aynı ve farklı büyüklük türleri arasındaki farkı ayrı analiz etmek
 - [ ] Fark dashboard'u
 - [ ] Veri kalitesi testleri ve kaynak çökünce uyarı
 - [ ] Docker ile tek komutla kurulum
