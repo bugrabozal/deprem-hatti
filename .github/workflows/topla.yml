@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: topla
+  cancel-in-progress: false
+
 jobs:
   topla:
     runs-on: ubuntu-latest
@@ -22,6 +26,16 @@ jobs:
         run: |
           git config user.name "deprem-bot"
           git config user.email "deprem-bot@users.noreply.github.com"
-          git add data/
-          git diff --staged --quiet || git commit -m "Veri güncellendi $(date -u +'%Y-%m-%d %H:%M')"
-          git push
+          for deneme in 1 2 3; do
+            git add data/
+            git diff --staged --quiet || git commit -m "Veri güncellendi $(date -u +'%Y-%m-%d %H:%M')"
+            if git push; then
+              exit 0
+            fi
+            echo "Push reddedildi (deneme $deneme), güncel hâle geçip yeniden deneniyor"
+            git fetch origin main
+            git reset --hard origin/main
+            python topla_bulut.py
+          done
+          echo "Üç denemede de gönderilemedi"
+          exit 1
