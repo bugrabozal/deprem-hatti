@@ -2,6 +2,9 @@
 
 ![Deprem verisi topla](https://github.com/bugrabozal/deprem-hatti/actions/workflows/topla.yml/badge.svg)
 
+**Canlı demo:** https://deprem-hatti.streamlit.app/
+![Dashboard](docs/dashboard.jpg)
+
 Türkiye ve çevresindeki depremleri dört farklı kurumdan (AFAD, Kandilli, USGS, EMSC) toplayıp tek listede birleştiren, bulutta otomatik, zamanlanmış çalışan ve veriyi biriktiren bir veri hattı.
 
 ## Neden?
@@ -11,7 +14,7 @@ Aynı deprem, farklı kurumlarda farklı büyüklük, zaman ve konumla yayınlan
 - kaynakları otomatik toplar,
 - aynı depremi tek kayıtta birleştirir,
 - **hangi kaynağın ne dediğini** ve hangi büyüklük türünü (ML, Mw, mb...) kullandığını saklar,
-- veriyi her saat biriktirir, bir kaynak depremi sonradan revize ederse geçmişi korur.
+- veriyi otomatik biriktirir, bir kaynak depremi sonradan revize ederse geçmişi korur.
 
 Birikim önemli: AFAD'ın herkese açık servisi yalnızca yakın geçmişi (yaklaşık son 10 gün), Kandilli ise yalnızca son 500 olayı veriyor. Düzenli toplanmazsa geçmiş kayboluyor.
 
@@ -117,7 +120,7 @@ deprem-hatti/
 - [x] USGS, EMSC, AFAD ve Kandilli kaynakları
 - [x] Aynı depremi tekilleştirme
 - [x] Verileri kaydetmek
-- [x] Her saat otomatik çalıştırmak (GitHub Actions)
+- [x] Zamanlanmış otomatik çalıştırmak (GitHub Actions)
 - [x] Olay numarası ve büyüklük türünü saklamak, revizyon geçmişini korumak
 - [ ] Koordinata göre Türkiye sınırı filtresi
 - [ ] Aynı ve farklı büyüklük türleri arasındaki farkı ayrı analiz etmek
