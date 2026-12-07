@@ -147,7 +147,7 @@ def gunluk_kontrol(r, dosya):
     except (ValueError, KeyError):
         r.ekle("HATA", "Çalışma günlüğündeki zaman okunamadı")
         return
-    if saat > 3:
+    if saat > 12:
         r.ekle("UYARI", f"Son çalışma {saat:.1f} saat önce, otomatik toplama durmuş olabilir")
     else:
         r.ekle("OK", f"Son çalışma {saat * 60:.0f} dakika önce")

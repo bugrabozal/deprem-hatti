@@ -2,7 +2,7 @@
 
 ![Deprem verisi topla](https://github.com/bugrabozal/deprem-hatti/actions/workflows/topla.yml/badge.svg)
 
-Türkiye ve çevresindeki depremleri dört farklı kurumdan (AFAD, Kandilli, USGS, EMSC) toplayıp tek listede birleştiren, her saat bulutta otomatik çalışan ve veriyi biriktiren bir veri hattı.
+Türkiye ve çevresindeki depremleri dört farklı kurumdan (AFAD, Kandilli, USGS, EMSC) toplayıp tek listede birleştiren, bulutta otomatik, zamanlanmış çalışan ve veriyi biriktiren bir veri hattı.
 
 ## Neden?
 
@@ -43,7 +43,7 @@ Aşağıdakiler yalnızca bir haftalık, 23 tekil depremlik örnekten çıkan g�
 ## Nasıl çalışıyor?
 
 1. **Toplama:** Dört kaynaktan veri çekilir ve ortak bir şekle çevrilir (zaman UTC, enlem, boylam, derinlik, büyüklük, büyüklük türü, olay numarası, yer). Kaynak geçici çökerse (örneğin 502 hatası) 3 kez, artan bekleme süresiyle yeniden denenir.
-2. **Saklama:** GitHub Actions her saat çalışır ve kayıtları `data/ham_depremler.csv` dosyasına ekler. Aynı kayıt ikinci kez yazılmaz. Bir kaynak aynı depremi sonradan değiştirirse (revizyon) eski satır korunur, yeni sürüm ayrı satır olarak eklenir. Push reddedilirse bot deponun güncel hâline geçip yeniden dener.
+2. **Saklama:** GitHub Actions saatlik çalışacak şekilde zamanlanmıştır, ancak GitHub zamanlanmış çalışmaları garanti etmediği için pratikte birkaç saatte bir çalışıyor. Gerçek aralıklar data/kosu_gunlugu.csv dosyasında kayıtlıdır. Aynı kayıt ikinci kez yazılmaz. Bir kaynak aynı depremi sonradan değiştirirse (revizyon) eski satır korunur, yeni sürüm ayrı satır olarak eklenir. Push reddedilirse bot deponun güncel hâline geçip yeniden dener.
 3. **Birleştirme:** Farklı kaynaklardan gelen ve **60 saniye ve 30 km içinde** olan kayıtlar aynı deprem sayılır. Ana kayıt için tercih sırası: AFAD, Kandilli, EMSC, USGS. Her kaynağın kendi büyüklüğü ayrıca saklanır.
 4. **Gösterim ve analiz:** Saatler Türkiye saatine çevrilir. `analiz.py` kaynakların kapsamasını, büyüklük türü dağılımını ve kaynak çiftleri arası farkları hesaplar.
 
@@ -110,7 +110,7 @@ deprem-hatti/
 - Kandilli olay numarası vermediği için kendi numaramız zamandan türetiliyor. Kandilli zamanı revize ederse aynı deprem iki ayrı olay gibi görünebilir.
 - Kaynaklar arası büyüklük farkının ne kadarının farklı ölçekten (ML, Mw, mb), ne kadarının ölçüm farkından geldiği henüz ayrıştırılmadı.
 - Kandilli sayfa yapısı değişirse ayrıştırma bozulabilir.
-- GitHub Actions zamanlaması birkaç dakika kayabilir.
+- GitHub Actions zamanlanmış çalışmaları saatlerce geciktirebilir veya atlayabilir. Gözlemlenen aralık 5-8 saat. Bu yüzden revizyon geçmişi yalnızca çalışmalar arasındaki sonuç değişimini yakalar.
 
 ## Yol haritası
 
