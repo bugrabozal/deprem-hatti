@@ -39,3 +39,5 @@ jobs:
           done
           echo "Üç denemede de gönderilemedi"
           exit 1
+      - name: Veri kalitesi kontrolü
+        run: python kalite.py

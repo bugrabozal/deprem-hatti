@@ -1,5 +1,7 @@
 # Deprem Hattı
 
+![Deprem verisi topla](https://github.com/bugrabozal/deprem-hatti/actions/workflows/topla.yml/badge.svg)
+
 Türkiye ve çevresindeki depremleri dört farklı kurumdan (AFAD, Kandilli, USGS, EMSC) toplayıp tek listede birleştiren, her saat bulutta otomatik çalışan ve veriyi biriktiren bir veri hattı.
 
 ## Neden?
@@ -44,6 +46,21 @@ Aşağıdakiler yalnızca bir haftalık, 23 tekil depremlik örnekten çıkan g�
 2. **Saklama:** GitHub Actions her saat çalışır ve kayıtları `data/ham_depremler.csv` dosyasına ekler. Aynı kayıt ikinci kez yazılmaz. Bir kaynak aynı depremi sonradan değiştirirse (revizyon) eski satır korunur, yeni sürüm ayrı satır olarak eklenir. Push reddedilirse bot deponun güncel hâline geçip yeniden dener.
 3. **Birleştirme:** Farklı kaynaklardan gelen ve **60 saniye ve 30 km içinde** olan kayıtlar aynı deprem sayılır. Ana kayıt için tercih sırası: AFAD, Kandilli, EMSC, USGS. Her kaynağın kendi büyüklüğü ayrıca saklanır.
 4. **Gösterim ve analiz:** Saatler Türkiye saatine çevrilir. `analiz.py` kaynakların kapsamasını, büyüklük türü dağılımını ve kaynak çiftleri arası farkları hesaplar.
+
+## Veri kalitesi kontrolleri
+
+Her çalışmadan sonra `kalite.py` otomatik çalışır. Bir kontrol başarısız olursa çalışma kırmızı biter.
+
+- Dosya şeması beklenen sütunlarla aynı mı
+- Zorunlu alanlar dolu mu
+- Her satırda olay numarası ve büyüklük türü var mı
+- Koordinat, büyüklük ve derinlik makul aralıkta mı
+- Zaman değerleri okunabiliyor mu, gelecekte mi
+- Birebir aynı satır var mı
+- Bir kaynaktan 72 saattir deprem gelmediyse uyarı
+- Çalışma günlüğü (`data/kosu_gunlugu.csv`): son çalışma ne zaman, bir kaynak art arda boş mu dönüyor
+
+Her çalışmanın özeti `data/kosu_gunlugu.csv` dosyasında tutulur. Tek bir kaynak geçici çökerse çalışma yeşil kalır, ama günlüğe "kısmi" olarak işlenir.
 
 ## Kaynaklar
 
@@ -105,7 +122,7 @@ deprem-hatti/
 - [ ] Koordinata göre Türkiye sınırı filtresi
 - [ ] Aynı ve farklı büyüklük türleri arasındaki farkı ayrı analiz etmek
 - [ ] Fark dashboard'u
-- [ ] Veri kalitesi testleri ve kaynak çökünce uyarı
+- [x] Veri kalitesi testleri ve kaynak çökünce uyarı
 - [ ] Docker ile tek komutla kurulum
 
 *Bu bir resmî uyarı sistemi değildir. Veriler gecikmeli gelebilir ve sonradan revize edilebilir. Resmî bilgi için AFAD ve Kandilli Rasathanesi'ni takip edin.*
